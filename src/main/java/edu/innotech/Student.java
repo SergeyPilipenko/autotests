@@ -1,13 +1,18 @@
 package edu.innotech;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 public class Student {
     private String name;
-    private List<Integer> grades= new ArrayList<>();
+    private List<Integer> grades = new ArrayList<>();
+    private final GradeValidator gradeValidator; // ← внедрённая зависимость
 
-    public Student(String name) {
+    public Student(String name, GradeValidator gradeValidator) {
         this.name = name;
+        this.gradeValidator = gradeValidator;
     }
 
     public void setName(String name) {
@@ -20,13 +25,6 @@ public class Student {
 
     public List<Integer> getGrades() {
         return Collections.unmodifiableList(grades);
-    }
-
-    public void addGrade(int grade) {
-        if (grade < 2 || grade > 5) {
-            throw new IllegalArgumentException(grade + " is wrong grade");
-        }
-        grades.add(grade);
     }
 
     @Override
@@ -59,4 +57,22 @@ public class Student {
     public String toString() {
         return "Student{" + "name=" + name + ", marks=" + grades + '}';
     }
+
+    public void addGrade(int grade) {
+
+        if (!gradeValidator.isValid(grade)) {
+            throw new IllegalArgumentException(grade + " is wrong grade");
+        }
+
+        grades.add(grade);
+    }
+
+//    @SneakyThrows
+//    public int raiting() {
+//        CloseableHttpClient httpClient = HttpClients.createDefault();
+//        HttpGet request = new HttpGet("http://localhost:5352/educ?sum=" + grades.stream().mapToInt(x -> x).sum());
+//        CloseableHttpResponse httpResponse = httpClient.execute(request);
+//        HttpEntity entity = httpResponse.getEntity();
+//        return Integer.parseInt(EntityUtils.toString(entity));
+//    }
 }
